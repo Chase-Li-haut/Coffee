@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.coffee.mapper.OrderItemMapper">
+    <select id="findByOrderId" resultType="OrderItem">
+        select * from t_order_item where order_id = #{orderId} order by id asc
+    </select>
+
+    <insert id="insert" parameterType="OrderItem" useGeneratedKeys="true" keyProperty="id">
+        insert into t_order_item(order_id, coffee_id, coffee_name, original_price, quantity,
+                                 original_amount, discount_amount, actual_amount)
+        values(#{orderId}, #{coffeeId}, #{coffeeName}, #{originalPrice}, #{quantity},
+               #{originalAmount}, #{discountAmount}, #{actualAmount})
+    </insert>
+
+    <delete id="deleteByOrderId">
+        delete from t_order_item where order_id = #{orderId}
+    </delete>
+
+    <select id="findUserCoffeeStats" resultType="UserCoffeeStat">
+        select o.user_id, i.coffee_id, sum(i.quantity) as quantity
+        from t_order o
+        inner join t_order_item i on o.id = i.order_id
+        where o.status != 'CANCELLED'
+        group by o.user_id, i.coffee_id
+    </select>
+</mapper>

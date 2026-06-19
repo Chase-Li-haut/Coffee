@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.coffee.mapper.DiscountStrategyMapper">
+    <select id="findById" resultType="DiscountStrategy">
+        select * from t_discount_strategy where id = #{id}
+    </select>
+
+    <select id="findAll" resultType="DiscountStrategy">
+        select * from t_discount_strategy order by id desc
+    </select>
+
+    <select id="findEnabled" resultType="DiscountStrategy">
+        select * from t_discount_strategy where enabled = 1 order by id desc
+    </select>
+
+    <insert id="insert" parameterType="DiscountStrategy" useGeneratedKeys="true" keyProperty="id">
+        insert into t_discount_strategy(name, type, discount_rate, threshold_amount, reduce_amount, enabled, description)
+        values(#{name}, #{type}, #{discountRate}, #{thresholdAmount}, #{reduceAmount}, #{enabled}, #{description})
+    </insert>
+
+    <update id="update" parameterType="DiscountStrategy">
+        update t_discount_strategy
+        set name = #{name},
+            type = #{type},
+            discount_rate = #{discountRate},
+            threshold_amount = #{thresholdAmount},
+            reduce_amount = #{reduceAmount},
+            enabled = #{enabled},
+            description = #{description}
+        where id = #{id}
+    </update>
+
+    <delete id="delete">
+        delete from t_discount_strategy
+        where id = #{id}
+          and not exists (select 1 from t_coffee c where c.strategy_id = t_discount_strategy.id)
+    </delete>
+</mapper>
